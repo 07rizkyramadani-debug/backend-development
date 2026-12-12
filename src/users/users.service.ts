@@ -1,6 +1,11 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { CreateUserDto, UserRole } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { plainToInstance } from 'class-transformer';
 import { UserNotFoundException } from '../common/exceptions/user-not-found.exception.js';
@@ -48,6 +53,22 @@ export class UsersService {
 
   async findByEmail(email: string): Promise<User | undefined> {
     return this.users.find((u) => u.email === email);
+  }
+
+  // Login simulasi: cek email dan password, lalu kembalikan token palsu.
+  // Dalam implementasi nyata, password di-hash dan token berupa JWT.
+  async login(
+    loginDto: LoginDto,
+  ): Promise<{ accessToken: string; user: UserResponseDto }> {
+    const user = await this.findByEmail(loginDto.email);
+    if (!user || user.password !== loginDto.password) {
+      throw new UnauthorizedException('Email atau password salah');
+    }
+    const payload = { sub: user.id, email: user.email, role: user.role };
+    const accessToken =
+      'simulated-token.' +
+      Buffer.from(JSON.stringify(payload)).toString('base64');
+    return { accessToken, user: this.toResponse(user) };
   }
 
   async create(createUserDto: CreateUserDto): Promise<UserResponseDto> {
