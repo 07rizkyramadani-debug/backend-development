@@ -15,6 +15,7 @@ import {
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { TransformInterceptor } from '../common/interceptors/transform.interceptor.js';
 import { RolesGuard } from '../common/guards/roles.guard.js';
@@ -25,6 +26,15 @@ import { Roles } from '../common/decorators/roles.decorator.js';
 @UseInterceptors(TransformInterceptor)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  // POST /users/login (token simulasi)
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  async login(
+    @Body() loginDto: LoginDto,
+  ): Promise<{ accessToken: string; user: UserResponseDto }> {
+    return this.usersService.login(loginDto);
+  }
 
   @Get()
   async findAll(): Promise<UserResponseDto[]> {
