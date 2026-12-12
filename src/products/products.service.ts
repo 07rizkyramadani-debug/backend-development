@@ -1,9 +1,14 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { ProductResponseDto } from './dto/product-response.dto.js';
 import { plainToInstance } from 'class-transformer';
 import { ProductNotFoundException } from '../common/exceptions/product-not-found.exception.js';
+import { UserClientService } from '../common/clients/user-client.service.js';
 
 export interface Product {
   id: number;
@@ -13,6 +18,7 @@ export interface Product {
   stock: number;
   category?: string;
   description?: string;
+  createdBy?: number;
   createdAt: Date;
 }
 
@@ -31,6 +37,8 @@ export class ProductsService {
     },
   ];
   private nextId = 2;
+
+  constructor(private readonly userClient: UserClientService) {}
 
   private toResponse(product: Product): ProductResponseDto {
     return plainToInstance(ProductResponseDto, product, {
@@ -59,6 +67,17 @@ export class ProductsService {
   async create(createProductDto: CreateProductDto): Promise<ProductResponseDto> {
     if (this.products.some((p) => p.slug === createProductDto.slug)) {
       throw new ConflictException('Slug sudah digunakan');
+    }
+    // Validasi pembuat produk lewat HTTP call ke User Service
+    if (createProductDto.createdBy !== undefined) {
+      const exists = await this.userClient.userExists(
+        createProductDto.createdBy,
+      );
+      if (!exists) {
+        throw new BadRequestException(
+          `User dengan ID ${createProductDto.createdBy} tidak ditemukan`,
+        );
+      }
     }
     const product: Product = {
       id: this.nextId++,
