@@ -2,6 +2,7 @@ import {
   IsString,
   IsNotEmpty,
   IsNumber,
+  IsInt,
   IsPositive,
   Min,
   IsOptional,
@@ -31,4 +32,10 @@ export class CreateProductDto {
   @IsOptional()
   @IsString()
   readonly description?: string;
+
+  // ID user pembuat produk. Jika diisi, divalidasi ke User Service.
+  @IsOptional()
+  @IsInt()
+  @IsPositive()
+  readonly createdBy?: number;
 }

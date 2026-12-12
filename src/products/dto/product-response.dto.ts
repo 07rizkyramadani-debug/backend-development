@@ -21,4 +21,7 @@ export class ProductResponseDto {
 
   @Expose()
   readonly description?: string;
+
+  @Expose()
+  readonly createdBy?: number;
 }
